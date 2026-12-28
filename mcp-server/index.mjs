@@ -2,11 +2,11 @@
 /**
  * BrowAI MCP Server
  * ─────────────────
- * Exposes the BrowAI Electron browser as MCP tools via stdio JSON-RPC 2.0.
- * Reads connection info from %TEMP%/browai-control.json (written by Electron at startup).
+ * Exposes the BrowAI Tauri browser as MCP tools via stdio JSON-RPC 2.0.
+ * Reads connection info from the system temp directory (written by Tauri at startup).
  *
  * Usage:
- *   1. Start the BrowAI Electron app (npm run electron:dev or production build)
+ *   1. Start the BrowAI desktop app (npm run dev or a production build)
  *   2. Run: node mcp-server/index.mjs
  *
  * No external dependencies required.
@@ -16,7 +16,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-// ─── Load Electron control server connection info ─────────────────────────────
+// ─── Load Tauri control server connection info ────────────────────────────────
 const INFO_PATH = path.join(os.tmpdir(), 'browai-control.json');
 
 function loadControlInfo() {
@@ -33,7 +33,7 @@ let controlInfo = loadControlInfo();
 async function api(endpoint, body = null) {
   if (!controlInfo) {
     controlInfo = loadControlInfo();
-    if (!controlInfo) throw new Error('BrowAI is not running. Start the Electron app first.');
+    if (!controlInfo) throw new Error('BrowAI is not running. Start the Tauri app first.');
   }
   const url = `http://127.0.0.1:${controlInfo.port}${endpoint}`;
   const opts = {
@@ -770,7 +770,7 @@ process.stdin.on('data', async (chunk) => {
 
 process.stdin.on('end', () => process.exit(0));
 
-process.stderr.write('[BrowAI MCP] Server started — waiting for BrowAI Electron app...\n');
+process.stderr.write('[BrowAI MCP] Server started — waiting for BrowAI Tauri app...\n');
 process.stderr.write(`[BrowAI MCP] Control info path: ${INFO_PATH}\n`);
 
 // Try to verify connection at startup

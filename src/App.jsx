@@ -29,42 +29,49 @@ function App() {
   const activeTab = tabs.find(tab => tab.id === activeTabId);
 
   useEffect(() => {
-    if (window.electronAPI) {
+    if (!window.browserAPI) return;
+    if (settingsOpen || consoleOpen || sidebarOpen || menuOpen) window.browserAPI.hideBrowserView();
+    else window.browserAPI.showBrowserView();
+  }, [settingsOpen, consoleOpen, sidebarOpen, menuOpen]);
+
+  useEffect(() => {
+    if (window.browserAPI) {
       // Configurar descargas
-      window.electronAPI.setupDownloads();
+      window.browserAPI.setupDownloads();
       
       // Cargar datos persistentes
       loadPersistedData();
       
-      // Crear vista inicial
-      window.electronAPI.createView(1, 'https://www.google.com');
-      window.electronAPI.switchView(1);
+      // Crear la vista antes de intentar mostrarla; Tauri procesa ambos comandos aparte.
+      window.browserAPI.createView(1, 'https://www.google.com')
+        .then(() => window.browserAPI.switchView(1))
+        .catch(error => console.error('No se pudo abrir la pestaña inicial:', error));
 
       // Listen for MCP-created tabs
-      window.electronAPI.onMcpNewTab((viewId, url) => {
+      window.browserAPI.onMcpNewTab((viewId, url) => {
         setTabs(prev => [...prev, { id: viewId, url: url || 'about:blank', title: 'Nueva pestaña', favicon: null, loading: false }]);
         setActiveTabId(viewId);
       });
 
       // Escuchar actualizaciones de pestañas
-      window.electronAPI.onTabUpdated((viewId, data) => {
+      window.browserAPI.onTabUpdated((viewId, data) => {
         setTabs(prev => prev.map(tab => 
           tab.id === viewId ? { ...tab, ...data } : tab
         ));
       });
 
-      window.electronAPI.onTabLoading((viewId, loading) => {
+      window.browserAPI.onTabLoading((viewId, loading) => {
         setTabs(prev => prev.map(tab => 
           tab.id === viewId ? { ...tab, loading } : tab
         ));
       });
 
       // Escuchar eventos de descarga
-      window.electronAPI.onDownloadStarted((data) => {
+      window.browserAPI.onDownloadStarted((data) => {
         console.log('Descarga iniciada:', data.fileName);
       });
 
-      window.electronAPI.onDownloadCompleted((data) => {
+      window.browserAPI.onDownloadCompleted((data) => {
         console.log('Descarga completada:', data.fileName);
       });
     }
@@ -72,9 +79,9 @@ function App() {
 
   // Cargar datos persistentes
   const loadPersistedData = async () => {
-    if (window.electronAPI) {
-      const savedBookmarks = await window.electronAPI.loadData('bookmarks');
-      const savedHistory = await window.electronAPI.loadData('history');
+    if (window.browserAPI) {
+      const savedBookmarks = await window.browserAPI.loadData('bookmarks');
+      const savedHistory = await window.browserAPI.loadData('history');
       
       if (savedBookmarks) {
         setBookmarks(savedBookmarks);
@@ -88,15 +95,15 @@ function App() {
 
   // Guardar marcadores cuando cambien
   useEffect(() => {
-    if (window.electronAPI && bookmarks.length > 0) {
-      window.electronAPI.saveData('bookmarks', bookmarks);
+    if (window.browserAPI && bookmarks.length > 0) {
+      window.browserAPI.saveData('bookmarks', bookmarks);
     }
   }, [bookmarks]);
 
   // Guardar historial cuando cambie
   useEffect(() => {
-    if (window.electronAPI && history.length > 0) {
-      window.electronAPI.saveData('history', history);
+    if (window.browserAPI && history.length > 0) {
+      window.browserAPI.saveData('history', history);
     }
   }, [history]);
 
@@ -111,15 +118,16 @@ function App() {
     setTabs([...tabs, newTab]);
     setActiveTabId(newTab.id);
     
-    if (window.electronAPI) {
-      window.electronAPI.createView(newTab.id, newTab.url);
-      window.electronAPI.switchView(newTab.id);
+    if (window.browserAPI) {
+      window.browserAPI.createView(newTab.id, newTab.url)
+        .then(() => window.browserAPI.switchView(newTab.id))
+        .catch(error => console.error('No se pudo crear la pestaña:', error));
     }
   };
 
   const closeTab = (tabId) => {
-    if (window.electronAPI) {
-      window.electronAPI.closeView(tabId);
+    if (window.browserAPI) {
+      window.browserAPI.closeView(tabId);
     }
     
     const newTabs = tabs.filter(tab => tab.id !== tabId);
@@ -129,8 +137,8 @@ function App() {
       if (activeTabId === tabId) {
         const newActiveTab = newTabs[0];
         setActiveTabId(newActiveTab.id);
-        if (window.electronAPI) {
-          window.electronAPI.switchView(newActiveTab.id);
+        if (window.browserAPI) {
+          window.browserAPI.switchView(newActiveTab.id);
         }
       }
       setTabs(newTabs);
@@ -139,8 +147,8 @@ function App() {
 
   const switchTab = (tabId) => {
     setActiveTabId(tabId);
-    if (window.electronAPI) {
-      window.electronAPI.switchView(tabId);
+    if (window.browserAPI) {
+      window.browserAPI.switchView(tabId);
     }
   };
 
@@ -160,8 +168,8 @@ function App() {
       }
     }
     
-    if (window.electronAPI) {
-      window.electronAPI.navigateTo(activeTabId, finalUrl);
+    if (window.browserAPI) {
+      window.browserAPI.navigateTo(activeTabId, finalUrl);
     }
     
     updateTab(activeTabId, { url: finalUrl });
@@ -176,20 +184,20 @@ function App() {
   };
 
   const handleBack = () => {
-    if (window.electronAPI) {
-      window.electronAPI.navigateBack(activeTabId);
+    if (window.browserAPI) {
+      window.browserAPI.navigateBack(activeTabId);
     }
   };
 
   const handleForward = () => {
-    if (window.electronAPI) {
-      window.electronAPI.navigateForward(activeTabId);
+    if (window.browserAPI) {
+      window.browserAPI.navigateForward(activeTabId);
     }
   };
 
   const handleReload = () => {
-    if (window.electronAPI) {
-      window.electronAPI.reloadPage(activeTabId);
+    if (window.browserAPI) {
+      window.browserAPI.reloadPage(activeTabId);
     }
   };
 
@@ -265,7 +273,7 @@ function App() {
           />
         )}
         <div className="browser-placeholder">
-          <p>El contenido web se muestra aquí mediante BrowserView de Electron</p>
+          <p>El contenido web se muestra aquí mediante una vista nativa de Tauri</p>
         </div>
       </div>
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
