@@ -1,7 +1,8 @@
-node_modules
-dist
-dist-electron
-release
-.vite
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+release/
+.vite/
 *.log
 .DS_Store

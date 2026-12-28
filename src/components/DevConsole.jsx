@@ -49,22 +49,22 @@ function DevConsole({ onClose }) {
   }, [logs, networkLog, wsLog]);
 
   const loadNetworkLog = async () => {
-    if (window.electronAPI && window.electronAPI.getNetworkLog) {
-      const log = await window.electronAPI.getNetworkLog();
+    if (window.browserAPI && window.browserAPI.getNetworkLog) {
+      const log = await window.browserAPI.getNetworkLog();
       setNetworkLog(log || []);
     }
   };
 
   const loadWsLog = async () => {
-    if (window.electronAPI && window.electronAPI.getWsLog) {
-      const log = await window.electronAPI.getWsLog();
+    if (window.browserAPI && window.browserAPI.getWsLog) {
+      const log = await window.browserAPI.getWsLog();
       setWsLog(log || []);
     }
   };
 
   const loadMcpInfo = async () => {
-    if (window.electronAPI && window.electronAPI.getCurrentInfo) {
-      const info = await window.electronAPI.getCurrentInfo();
+    if (window.browserAPI && window.browserAPI.getCurrentInfo) {
+      const info = await window.browserAPI.getCurrentInfo();
       setMcpInfo(info);
     }
   };
@@ -85,16 +85,16 @@ function DevConsole({ onClose }) {
   };
 
   const clearNetworkLog = async () => {
-    if (window.electronAPI && window.electronAPI.clearNetworkLog) {
-      await window.electronAPI.clearNetworkLog();
+    if (window.browserAPI && window.browserAPI.clearNetworkLog) {
+      await window.browserAPI.clearNetworkLog();
       setNetworkLog([]);
       addLog('info', 'Log de red limpiado');
     }
   };
 
   const clearWsLog = async () => {
-    if (window.electronAPI && window.electronAPI.clearWsLog) {
-      await window.electronAPI.clearWsLog();
+    if (window.browserAPI && window.browserAPI.clearWsLog) {
+      await window.browserAPI.clearWsLog();
       setWsLog([]);
       addLog('info', 'Log de WebSocket limpiado');
     }

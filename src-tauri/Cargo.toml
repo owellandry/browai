@@ -1,0 +1,23 @@
+[package]
+name = "browai"
+version = "2.0.0"
+description = "BrowAI desktop browser"
+authors = ["BrowAI"]
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "browai_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+cookie = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "=2.13.1", features = ["unstable", "devtools"] }
+tiny_http = "0.12"
+url = "2"
+uuid = { version = "1", features = ["v4"] }

@@ -1,11 +1,14 @@
 {
   "name": "browai-mcp",
-  "version": "1.0.0",
-  "description": "MCP server for BrowAI browser — full browser control for security testing",
+  "version": "2.0.0",
+  "description": "MCP stdio server for the BrowAI Tauri browser",
   "type": "module",
   "main": "index.mjs",
   "scripts": {
     "start": "node index.mjs"
+  },
+  "engines": {
+    "node": ">=18"
   },
   "dependencies": {}
 }

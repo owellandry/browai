@@ -1,162 +1,68 @@
-# Navegador Web con Electron + Vite + React
+# BrowAI
 
-Un navegador web completamente funcional construido con Electron, Vite.js y React.
+BrowAI es un navegador de escritorio para Windows, macOS y Linux. La interfaz está hecha con React y Vite; Tauri administra la ventana, las vistas web nativas, los datos del perfil y los comandos locales. El servidor MCP conserva la integración con clientes de automatización.
 
-## 🚀 Características
+## Funciones
 
-- ✅ Múltiples pestañas
-- ✅ Navegación (adelante, atrás, recargar)
-- ✅ Barra de búsqueda/URL inteligente
-- ✅ Sistema de marcadores (favoritos)
-- ✅ Historial de navegación
-- ✅ **Persistencia de cookies y sesiones** (mantiene tus logins activos)
-- ✅ **Cache inteligente** (carga más rápida de sitios visitados)
-- ✅ **Almacenamiento local** de marcadores e historial
-- ✅ **Gestión de descargas**
-- ✅ **Panel de configuración** para limpiar datos
-- ✅ Interfaz moderna y oscura
-- ✅ Indicador de conexión segura (HTTPS)
-- ✅ Búsqueda en Google integrada
-- ✅ User agent real (los sitios no detectan que es Electron)
+- Pestañas nativas con navegación, recarga y títulos sincronizados.
+- Búsqueda por Google, marcadores e historial guardados localmente.
+- Cookies y perfil web persistentes entre sesiones.
+- Descargas administradas por el WebView del sistema.
+- Consola de desarrollo con registros de `fetch`, `XMLHttpRequest` y WebSocket instrumentados en la página.
+- Control MCP por stdio: navegación, pestañas, JavaScript, HTML, cookies, almacenamiento, registros de red y pruebas de endpoints/IDOR/canales WebSocket.
 
-## 📋 Requisitos previos
+La instrumentación de red registra actividad que pasa por `fetch`, XHR y WebSocket en la página. No inspecciona todos los recursos del motor ni expone el protocolo CDP de Chromium.
 
-- Node.js (versión 16 o superior)
-- npm o yarn
+## Requisitos
 
-## 🔧 Instalación
+- Node.js 18 o posterior y npm.
+- Rust estable y Cargo.
+- Requisitos de compilación de Tauri para el sistema operativo. En Windows se necesita WebView2 y las herramientas de compilación de Microsoft; Linux necesita WebKitGTK y sus paquetes de desarrollo; macOS necesita Xcode Command Line Tools.
 
-1. Instala las dependencias:
+## Desarrollo
 
 ```bash
 npm install
-# o si usas bun
-bun install
-```
-
-## 🎮 Uso
-
-### Modo desarrollo
-
-Para ejecutar el navegador en modo desarrollo:
-
-```bash
 npm run dev
-# o si usas bun
-bun run dev
 ```
 
-Esto iniciará Vite y abrirá la aplicación Electron automáticamente.
+El comando `dev` ejecuta `tauri dev`; Vite sirve la interfaz en `127.0.0.1:1420`.
 
-**Nota:** El navegador usa `BrowserView` nativo de Electron para mostrar contenido web, lo que permite cargar cualquier sitio sin restricciones CORS.
-
-### Compilar para producción
-
-Para crear un ejecutable:
+## Compilación
 
 ```bash
 npm run build
 ```
 
-El ejecutable se generará en la carpeta `release/`.
+Los paquetes se generan en `src-tauri/target/release/bundle/`.
 
-## 🎯 Funcionalidades
+## MCP
 
-### Pestañas
-- Haz clic en el botón `+` para agregar una nueva pestaña
-- Haz clic en la `×` de cada pestaña para cerrarla
-- Cambia entre pestañas haciendo clic en ellas
+El servidor MCP funciona sobre stdio y habla con la app Tauri mediante un API HTTP local efímero. La app enlaza el servicio a `127.0.0.1`, genera un token por ejecución y escribe la conexión en el directorio temporal del sistema. Inicia BrowAI antes de iniciar el servidor MCP.
 
-### Navegación
-- **←** : Ir atrás
-- **→** : Ir adelante
-- **↻** : Recargar página
-- **Barra de URL**: Escribe una URL o término de búsqueda
-
-### Marcadores
-- **⭐** : Agregar la página actual a marcadores
-- **📚** : Ver lista de marcadores
-- Haz clic en un marcador para navegar a él
-- Elimina marcadores con el botón `×`
-
-### Historial
-- **🕐** : Ver historial de navegación
-- Muestra fecha y hora de cada visita
-- Haz clic en cualquier entrada para volver a visitarla
-- Se guarda automáticamente en tu dispositivo
-
-### Configuración
-- **⋮** : Abrir panel de configuración
-- Ver tamaño del cache
-- Limpiar cache del navegador
-- Eliminar cookies (cerrarás sesión en todos los sitios)
-- Eliminar todos los datos de navegación
-
-## 🔐 Privacidad y Persistencia
-
-### Cookies y Sesiones
-- Las cookies se guardan automáticamente usando `persist:browsersession`
-- Tus sesiones permanecen activas entre reinicios de la aplicación
-- No necesitas volver a iniciar sesión cada vez
-
-### Cache
-- El navegador guarda hasta 500 MB de cache
-- Los sitios web cargan más rápido en visitas posteriores
-- Puedes limpiar el cache desde Configuración
-
-### Datos Locales
-- Marcadores e historial se guardan en tu dispositivo
-- Ubicación: `%APPDATA%/electron-browser/BrowserData/`
-- Los datos persisten entre sesiones
-
-## 🛠️ Tecnologías utilizadas
-
-- **Electron**: Framework para aplicaciones de escritorio
-- **Vite**: Build tool y dev server ultrarrápido
-- **React**: Biblioteca para construir interfaces de usuario
-- **CSS3**: Estilos modernos y responsivos
-
-## 📁 Estructura del proyecto
-
-```
-electron-browser/
-├── electron/
-│   ├── main.js          # Proceso principal de Electron
-│   └── preload.js       # Script de precarga
-├── src/
-│   ├── components/
-│   │   ├── TabBar.jsx           # Barra de pestañas
-│   │   ├── NavigationBar.jsx    # Barra de navegación
-│   │   ├── BrowserView.jsx      # Vista del navegador
-│   │   └── Sidebar.jsx          # Panel lateral
-│   ├── App.jsx          # Componente principal
-│   ├── App.css
-│   ├── main.jsx         # Punto de entrada
-│   └── index.css
-├── index.html
-├── package.json
-├── vite.config.js
-└── README.md
+```bash
+npm run mcp:start
 ```
 
-## 🎨 Personalización
+En `.mcp.json`, el ejecutable apunta a `mcp-server/index.mjs` relativo al directorio del proyecto para evitar una ruta de usuario fija.
 
-Puedes personalizar los colores y estilos editando los archivos CSS en `src/components/`.
+## Notas de migración
 
-## ⚠️ Notas importantes
+- La vista del navegador se construye con la API multiwebview de escritorio de Tauri, que requiere la característica `unstable` de Tauri. La integración debe verificarse en cada plataforma de escritorio antes de distribuir una versión.
+- Las pestañas comparten un perfil persistente. Tauri permite borrar todos los datos del perfil; el ajuste de limpieza elimina cookies, caché y almacenamiento local.
+- El API pública de Tauri no ofrece comandos CDP arbitrarios ni captura de página equivalente a `capturePage` de Electron. Las herramientas MCP `devtools_command` y `screenshot` responden con un error explícito hasta que se añadan adaptadores nativos por plataforma.
+- Los headers adicionales se aplican a `fetch` y XHR desde la página; no reescriben headers de navegación ni de todos los recursos del WebView.
+- El WebView conserva un script de compatibilidad previo al primer script de cada página. El motor y las huellas varían por plataforma, por lo que BrowAI no garantiza el acceso a sitios protegidos por controles anti-bot.
 
-- Este navegador usa `BrowserView` nativo de Electron para mostrar contenido web real sin restricciones
-- Todos los sitios web cargan correctamente sin problemas de CORS
-- Los iconos usan `react-icons` para una apariencia profesional
-- El contenido web se renderiza en un proceso separado para mejor rendimiento y seguridad
-- **Las cookies y sesiones persisten automáticamente** - tus logins se mantienen activos
-- El cache mejora significativamente la velocidad de carga en visitas repetidas
-- Todos los datos se almacenan localmente en tu dispositivo
+## Estructura
 
-## 📝 Licencia
+```text
+src/                  Interfaz React y componentes
+src/api/browser.js    Puente React → comandos/eventos Tauri
+src-tauri/            Aplicación Rust, vistas web y configuración Tauri
+mcp-server/           Servidor MCP stdio y adaptador al API local
+```
 
-MIT
+## Licencia
 
-## 🤝 Contribuciones
-
-Las contribuciones son bienvenidas. Por favor, abre un issue o pull request.
+MIT.

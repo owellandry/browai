@@ -15,7 +15,7 @@
 
 .browser-placeholder {
   flex: 1;
-  display: none; /* Ocultar el placeholder ya que el BrowserView se renderiza aquí */
+  display: none; /* La vista web nativa se dibuja debajo de la interfaz React. */
   align-items: center;
   justify-content: center;
   background-color: #fff;

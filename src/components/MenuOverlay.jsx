@@ -1,21 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { IoTerminal, IoSettings } from 'react-icons/io5';
 import './MenuOverlay.css';
 
 function MenuOverlay({ isOpen, onClose, onOpenConsole, onOpenSettings, buttonRect }) {
-  const prevOpenRef = useRef(false);
-
-  useEffect(() => {
-    const wasOpen = prevOpenRef.current;
-    prevOpenRef.current = isOpen;
-
-    if (isOpen && window.electronAPI) {
-      window.electronAPI.hideBrowserView();
-    } else if (!isOpen && wasOpen && window.electronAPI) {
-      window.electronAPI.showBrowserView();
-    }
-  }, [isOpen]);
-
   if (!isOpen) return null;
 
   const handleMenuClick = (action) => {
